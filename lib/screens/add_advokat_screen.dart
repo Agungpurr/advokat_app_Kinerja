@@ -32,7 +32,7 @@ class _AddAdvokatScreenState extends State<AddAdvokatScreen> {
   final _kasusKalahController = TextEditingController();
 
   File? _selectedImage;
-  String _photoSource = 'url'; // 'url' atau 'upload'
+  String _photoSource = 'url';
 
   final List<String> _selectedBidangKeahlian = [];
   final List<String> _availableBidang = [
@@ -45,6 +45,13 @@ class _AddAdvokatScreenState extends State<AddAdvokatScreen> {
     'Hukum HAM',
     'Hukum Lingkungan',
   ];
+
+  // Data bulanan dinamis
+  final List<DataBulanan> _dataBulanan = [];
+
+  // Riwayat perkara dinamis
+  final List<Perkara> _perkaraSelesai = [];
+  final List<Perkara> _perkaraBerjalan = [];
 
   Future<void> _pickImage(ImageSource source) async {
     try {
@@ -109,6 +116,182 @@ class _AddAdvokatScreenState extends State<AddAdvokatScreen> {
     );
   }
 
+  void _showAddDataBulananDialog() {
+    final bulanController = TextEditingController();
+    final jumlahKasusController = TextEditingController();
+    final kasusSelesaiController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Tambah Data Bulanan'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: bulanController,
+                decoration: const InputDecoration(
+                  labelText: 'Bulan',
+                  hintText: 'Contoh: Jan, Feb, Mar',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: jumlahKasusController,
+                decoration: const InputDecoration(
+                  labelText: 'Jumlah Kasus',
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.number,
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: kasusSelesaiController,
+                decoration: const InputDecoration(
+                  labelText: 'Kasus Selesai',
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.number,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              if (bulanController.text.isNotEmpty &&
+                  jumlahKasusController.text.isNotEmpty &&
+                  kasusSelesaiController.text.isNotEmpty) {
+                setState(() {
+                  _dataBulanan.add(DataBulanan(
+                    bulan: bulanController.text,
+                    jumlahKasus: int.parse(jumlahKasusController.text),
+                    kasusSelesai: int.parse(kasusSelesaiController.text),
+                  ));
+                });
+                Navigator.pop(context);
+              }
+            },
+            child: const Text('Tambah'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showAddPerkaraDialog(bool isSelesai) {
+    final nomorPerkaraController = TextEditingController();
+    final judulPerkaraController = TextEditingController();
+    final jenisHukumController = TextEditingController();
+    final tahunController = TextEditingController();
+    final statusController = TextEditingController();
+    final deskripsiController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Tambah Perkara ${isSelesai ? "Selesai" : "Berjalan"}'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nomorPerkaraController,
+                decoration: const InputDecoration(
+                  labelText: 'Nomor Perkara',
+                  hintText: '2024/Pdt.G/123/PN',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: judulPerkaraController,
+                decoration: const InputDecoration(
+                  labelText: 'Judul Perkara',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: jenisHukumController,
+                decoration: const InputDecoration(
+                  labelText: 'Jenis Hukum',
+                  hintText: 'Hukum Pidana',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: tahunController,
+                decoration: const InputDecoration(
+                  labelText: 'Tahun',
+                  hintText: '2024',
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.number,
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: statusController,
+                decoration: InputDecoration(
+                  labelText: 'Status',
+                  hintText: isSelesai ? 'Menang/Kalah' : 'Berjalan',
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: deskripsiController,
+                decoration: const InputDecoration(
+                  labelText: 'Deskripsi',
+                  border: OutlineInputBorder(),
+                ),
+                maxLines: 3,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              if (nomorPerkaraController.text.isNotEmpty &&
+                  judulPerkaraController.text.isNotEmpty) {
+                final perkara = Perkara(
+                  nomorPerkara: nomorPerkaraController.text,
+                  judulPerkara: judulPerkaraController.text,
+                  jenisHukum: jenisHukumController.text,
+                  tahun: tahunController.text,
+                  status: statusController.text,
+                  deskripsi: deskripsiController.text,
+                );
+
+                setState(() {
+                  if (isSelesai) {
+                    _perkaraSelesai.add(perkara);
+                  } else {
+                    _perkaraBerjalan.add(perkara);
+                  }
+                });
+                Navigator.pop(context);
+              }
+            },
+            child: const Text('Tambah'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -134,10 +317,7 @@ class _AddAdvokatScreenState extends State<AddAdvokatScreen> {
               },
             ),
             const SizedBox(height: 16),
-
-            // Section Foto dengan pilihan
             _buildPhotoSection(),
-
             const SizedBox(height: 16),
             _buildTextField(
               controller: _wilayahController,
@@ -201,7 +381,6 @@ class _AddAdvokatScreenState extends State<AddAdvokatScreen> {
             _buildBidangKeahlianSelector(),
             const SizedBox(height: 24),
 
-            // Section Statistik Kinerja
             _buildSectionTitle('Data Kinerja & Statistik', Icons.bar_chart),
             const Text(
               'Masukkan data kinerja advokat untuk tracking performa',
@@ -296,28 +475,43 @@ class _AddAdvokatScreenState extends State<AddAdvokatScreen> {
 
             const SizedBox(height: 24),
 
-            // Info perhitungan otomatis
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.blue.shade50,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.blue.shade200),
+            // Data Bulanan Section
+            _buildSectionTitle('Data Kasus Bulanan', Icons.show_chart),
+            _buildDataBulananList(),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: _showAddDataBulananDialog,
+              icon: const Icon(Icons.add),
+              label: const Text('Tambah Data Bulan'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(double.infinity, 48),
               ),
-              child: Row(
-                children: [
-                  Icon(Icons.info, color: Colors.blue.shade700, size: 20),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Win Rate akan dihitung otomatis: (Kasus Menang / Kasus Selesai) × 100%',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.blue.shade700,
-                      ),
-                    ),
-                  ),
-                ],
+            ),
+
+            const SizedBox(height: 24),
+
+            // Riwayat Perkara Section
+            _buildSectionTitle('Riwayat Perkara', Icons.history),
+            _buildPerkaraList('Perkara Selesai', _perkaraSelesai, true),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () => _showAddPerkaraDialog(true),
+              icon: const Icon(Icons.add),
+              label: const Text('Tambah Perkara Selesai'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(double.infinity, 48),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+            _buildPerkaraList('Perkara Berjalan', _perkaraBerjalan, false),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () => _showAddPerkaraDialog(false),
+              icon: const Icon(Icons.add),
+              label: const Text('Tambah Perkara Berjalan'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(double.infinity, 48),
               ),
             ),
 
@@ -382,7 +576,6 @@ class _AddAdvokatScreenState extends State<AddAdvokatScreen> {
             ),
             const SizedBox(height: 12),
 
-            // Preview foto jika sudah dipilih
             if (_selectedImage != null)
               Center(
                 child: Stack(
@@ -419,7 +612,6 @@ class _AddAdvokatScreenState extends State<AddAdvokatScreen> {
 
             const SizedBox(height: 12),
 
-            // Tombol pilih foto
             OutlinedButton.icon(
               onPressed: _showImageSourceDialog,
               icon: const Icon(Icons.add_photo_alternate),
@@ -437,7 +629,6 @@ class _AddAdvokatScreenState extends State<AddAdvokatScreen> {
             ),
             const SizedBox(height: 12),
 
-            // Input URL sebagai alternatif
             if (_photoSource == 'url')
               _buildTextField(
                 controller: _fotoController,
@@ -445,6 +636,93 @@ class _AddAdvokatScreenState extends State<AddAdvokatScreen> {
                 hint: 'https://example.com/foto.jpg',
                 icon: Icons.link,
               ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDataBulananList() {
+    if (_dataBulanan.isEmpty) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            'Belum ada data bulanan. Klik tombol di bawah untuk menambah.',
+            style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
+
+    return Card(
+      child: ListView.separated(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: _dataBulanan.length,
+        separatorBuilder: (context, index) => const Divider(),
+        itemBuilder: (context, index) {
+          final data = _dataBulanan[index];
+          return ListTile(
+            title: Text(data.bulan),
+            subtitle: Text('Kasus: ${data.jumlahKasus}, Selesai: ${data.kasusSelesai}'),
+            trailing: IconButton(
+              icon: const Icon(Icons.delete, color: Colors.red),
+              onPressed: () {
+                setState(() {
+                  _dataBulanan.removeAt(index);
+                });
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildPerkaraList(String title, List<Perkara> perkara, bool isSelesai) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            if (perkara.isEmpty)
+              Text(
+                'Belum ada perkara',
+                style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+              )
+            else
+              ...perkara.asMap().entries.map((entry) {
+                final index = entry.key;
+                final p = entry.value;
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(p.judulPerkara, style: const TextStyle(fontSize: 14)),
+                  subtitle: Text(p.nomorPerkara, style: const TextStyle(fontSize: 12)),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.delete, color: Colors.red, size: 20),
+                    onPressed: () {
+                      setState(() {
+                        if (isSelesai) {
+                          _perkaraSelesai.removeAt(index);
+                        } else {
+                          _perkaraBerjalan.removeAt(index);
+                        }
+                      });
+                    },
+                  ),
+                );
+              }).toList(),
           ],
         ),
       ),
@@ -529,33 +807,20 @@ class _AddAdvokatScreenState extends State<AddAdvokatScreen> {
   void _submitForm() {
     if (_formKey.currentState!.validate()) {
       if (_selectedBidangKeahlian.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Pilih minimal 1 bidang keahlian'),
-            backgroundColor: Colors.red,
-          ),
-        );
+        _showError('Pilih minimal 1 bidang keahlian');
         return;
       }
 
-      // Validasi foto (harus ada foto atau URL)
       if (_selectedImage == null && _fotoController.text.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Pilih foto atau masukkan URL foto'),
-            backgroundColor: Colors.red,
-          ),
-        );
+        _showError('Pilih foto atau masukkan URL foto');
         return;
       }
 
-      // Parse data kinerja
       final jumlahKasus = int.parse(_jumlahKasusController.text);
       final kasusSelesai = int.parse(_kasusSelesaiController.text);
       final kasusMenang = int.parse(_kasusMenangController.text);
       final kasusKalah = int.parse(_kasusKalahController.text);
 
-      // Validasi logika data
       if (kasusSelesai > jumlahKasus) {
         _showError('Kasus selesai tidak boleh lebih besar dari total kasus');
         return;
@@ -566,32 +831,22 @@ class _AddAdvokatScreenState extends State<AddAdvokatScreen> {
         return;
       }
 
-      // Hitung win rate
-      final winRate = kasusSelesai > 0
-          ? (kasusMenang / kasusSelesai) * 100
-          : 0.0;
-
-      // Hitung kasus menunggu
+      final winRate = kasusSelesai > 0 ? (kasusMenang / kasusSelesai) * 100 : 0.0;
       final kasusMenunggu = jumlahKasus - kasusSelesai;
-
-      // Generate ID unik
       final newId = DateTime.now().millisecondsSinceEpoch.toString();
 
-      // Generate data bulanan berdasarkan total kasus
-      // Distribusi sederhana: bagi rata per bulan (bisa dikustomisasi)
-      final kasusPerBulan = (jumlahKasus / 6).round();
-      final selesaiPerBulan = (kasusSelesai / 6).round();
-
-      final dataBulanan = [
-        DataBulanan(bulan: 'Jan', jumlahKasus: kasusPerBulan, kasusSelesai: selesaiPerBulan),
-        DataBulanan(bulan: 'Feb', jumlahKasus: kasusPerBulan, kasusSelesai: selesaiPerBulan),
-        DataBulanan(bulan: 'Mar', jumlahKasus: kasusPerBulan, kasusSelesai: selesaiPerBulan),
-        DataBulanan(bulan: 'Apr', jumlahKasus: kasusPerBulan, kasusSelesai: selesaiPerBulan),
-        DataBulanan(bulan: 'Mei', jumlahKasus: kasusPerBulan, kasusSelesai: selesaiPerBulan),
-        DataBulanan(bulan: 'Jun', jumlahKasus: kasusPerBulan, kasusSelesai: selesaiPerBulan),
+      // Gunakan data bulanan yang sudah diinput, atau buat default jika kosong
+      final dataBulanan = _dataBulanan.isNotEmpty
+          ? _dataBulanan
+          : [
+        DataBulanan(bulan: 'Jan', jumlahKasus: 0, kasusSelesai: 0),
+        DataBulanan(bulan: 'Feb', jumlahKasus: 0, kasusSelesai: 0),
+        DataBulanan(bulan: 'Mar', jumlahKasus: 0, kasusSelesai: 0),
+        DataBulanan(bulan: 'Apr', jumlahKasus: 0, kasusSelesai: 0),
+        DataBulanan(bulan: 'Mei', jumlahKasus: 0, kasusSelesai: 0),
+        DataBulanan(bulan: 'Jun', jumlahKasus: 0, kasusSelesai: 0),
       ];
 
-      // Buat objek Statistik
       final statistik = Statistik(
         jumlahKasus: jumlahKasus,
         kasusSelesai: kasusSelesai,
@@ -602,39 +857,16 @@ class _AddAdvokatScreenState extends State<AddAdvokatScreen> {
         dataBulanan: dataBulanan,
       );
 
-      // Buat riwayat perkara dengan contoh data
       final riwayat = RiwayatPerkara(
-        perkaraSelesai: kasusMenang > 0 ? [
-          Perkara(
-            nomorPerkara: '${DateTime.now().year}/Pdt.G/${DateTime.now().month}/PN',
-            judulPerkara: 'Kasus Contoh Selesai',
-            jenisHukum: _selectedBidangKeahlian.isNotEmpty ? _selectedBidangKeahlian.first : 'Umum',
-            tahun: DateTime.now().year.toString(),
-            status: 'Menang',
-            deskripsi: 'Perkara yang berhasil diselesaikan',
-          ),
-        ] : [],
-        perkaraBerjalan: kasusMenunggu > 0 ? [
-          Perkara(
-            nomorPerkara: '${DateTime.now().year}/Pid.B/${DateTime.now().month}/PN',
-            judulPerkara: 'Kasus Dalam Proses',
-            jenisHukum: _selectedBidangKeahlian.length > 1 ? _selectedBidangKeahlian[1] : 'Umum',
-            tahun: DateTime.now().year.toString(),
-            status: 'Berjalan',
-            deskripsi: 'Perkara sedang dalam proses persidangan',
-          ),
-        ] : [],
+        perkaraSelesai: _perkaraSelesai,
+        perkaraBerjalan: _perkaraBerjalan,
       );
 
-      // Tentukan foto URL (dari upload atau dari input URL)
       String fotoUrl = _fotoController.text;
       if (_selectedImage != null) {
-        // Dalam implementasi real, upload ke server dan dapatkan URL
-        // Untuk demo, gunakan path lokal
         fotoUrl = _selectedImage!.path;
       }
 
-      // Buat objek Advokat baru
       final newAdvokat = Advokat(
         id: newId,
         nama: _namaController.text,
@@ -648,10 +880,8 @@ class _AddAdvokatScreenState extends State<AddAdvokatScreen> {
         riwayat: riwayat,
       );
 
-      // Callback ke parent untuk menambah data
       widget.onAdvokatAdded(newAdvokat);
 
-      // Tampilkan snackbar sukses
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('${newAdvokat.nama} berhasil ditambahkan dengan Win Rate ${winRate.toStringAsFixed(1)}%'),
@@ -660,7 +890,6 @@ class _AddAdvokatScreenState extends State<AddAdvokatScreen> {
         ),
       );
 
-      // Kembali ke halaman sebelumnya
       Navigator.pop(context);
     }
   }

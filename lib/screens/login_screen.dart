@@ -173,34 +173,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ],
                         ),
                         const Divider(height: 32),
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.blue.shade50,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: const [
-                              Text(
-                                'Demo Login:',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12,
-                                ),
-                              ),
-                              SizedBox(height: 4),
-                              Text(
-                                'Admin: admin / admin123',
-                                style: TextStyle(fontSize: 11),
-                              ),
-                              Text(
-                                'User: Daftar akun baru',
-                                style: TextStyle(fontSize: 11),
-                              ),
-                            ],
-                          ),
-                        ),
+
                       ],
                     ),
                   ),
