@@ -5,8 +5,6 @@ import 'screens/home_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // Inisialisasi AuthService
   final authService = AuthService();
   await authService.initialize();
 
@@ -28,13 +26,15 @@ class AdvokatApp extends StatelessWidget {
         fontFamily: 'Poppins',
         appBarTheme: const AppBarTheme(
           elevation: 0,
-          backgroundColor: Color(0xFF1E3A8A),
+          backgroundColor: Colors.black, // AppBar hitam
           centerTitle: true,
-        ),
-        cardTheme: CardTheme(
-          elevation: 2,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+          titleTextStyle: TextStyle(
+            color: Color(0xFFFFD700), // teks gold
+            fontWeight: FontWeight.bold,
+            fontSize: 20,
+          ),
+          iconTheme: IconThemeData(
+            color: Color(0xFFFFD700), // ikon gold
           ),
         ),
       ),
@@ -60,9 +60,7 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _checkLoginStatus() async {
-    // Delay untuk splash screen
     await Future.delayed(const Duration(seconds: 2));
-
     final isLoggedIn = await _authService.isLoggedIn();
 
     if (mounted) {
@@ -81,46 +79,34 @@ class _SplashScreenState extends State<SplashScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              const Color(0xFF1E3A8A),
-              const Color(0xFF1E3A8A).withOpacity(0.8),
-            ],
+            colors: [Colors.black, Color(0xFF1E1E1E)],
           ),
         ),
         child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.gavel,
-                size: 100,
-                color: Colors.white,
-              ),
-              const SizedBox(height: 24),
-              const Text(
+            children: const [
+              Icon(Icons.gavel, size: 100, color: Color(0xFFFFD700)),
+              SizedBox(height: 24),
+              Text(
                 'Advokat App',
                 style: TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: Color(0xFFFFD700),
                 ),
               ),
-              const SizedBox(height: 8),
-              const Text(
+              SizedBox(height: 8),
+              Text(
                 'Monitoring Kinerja Advokat',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.white70,
-                ),
+                style: TextStyle(fontSize: 16, color: Colors.white70),
               ),
-              const SizedBox(height: 48),
-              const CircularProgressIndicator(
-                color: Colors.white,
-              ),
+              SizedBox(height: 48),
+              CircularProgressIndicator(color: Color(0xFFFFD700)),
             ],
           ),
         ),

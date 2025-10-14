@@ -519,7 +519,7 @@ class _AddAdvokatScreenState extends State<AddAdvokatScreen> {
             ElevatedButton(
               onPressed: _submitForm,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1E3A8A),
+                backgroundColor: Colors.black,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -545,14 +545,14 @@ class _AddAdvokatScreenState extends State<AddAdvokatScreen> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
-          Icon(icon, color: const Color(0xFF1E3A8A)),
+          Icon(icon, color: const Color(0xFF212121)),
           const SizedBox(width: 8),
           Text(
             title,
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF1E3A8A),
+              color: Color(0xFF212121),
             ),
           ),
         ],
@@ -785,8 +785,10 @@ class _AddAdvokatScreenState extends State<AddAdvokatScreen> {
                       }
                     });
                   },
-                  selectedColor: Colors.blue.shade100,
-                  checkmarkColor: Colors.blue.shade700,
+                  selectedColor: Colors.yellow.shade100,
+                  checkmarkColor: Colors.yellow.shade700,
+
+
                 );
               }).toList(),
             ),

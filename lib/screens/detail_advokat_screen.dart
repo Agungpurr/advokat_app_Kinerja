@@ -46,8 +46,8 @@ class DetailAdvokatScreen extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    const Color(0xFF1E3A8A),
-                    const Color(0xFF1E3A8A).withOpacity(0.8),
+                    const Color(0xFF212121),
+                    const Color(0xFF212121).withOpacity(0.8),
                   ],
                 ),
               ),
@@ -66,7 +66,7 @@ class DetailAdvokatScreen extends StatelessWidget {
                   Text(
                     advokat.nama,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: Color(0xFFFFD700),
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),

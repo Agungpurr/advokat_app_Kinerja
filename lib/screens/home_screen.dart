@@ -52,8 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       filteredList = advokatList.where((advokat) {
         final kotaMatch = selectedKota == 'Semua Kota' || advokat.kota == selectedKota;
-        final bidangMatch =
-            selectedBidang == 'Semua Bidang' || advokat.bidangKeahlian.contains(selectedBidang);
+        final bidangMatch = selectedBidang == 'Semua Bidang' || advokat.bidangKeahlian.contains(selectedBidang);
         return kotaMatch && bidangMatch;
       }).toList();
     });
@@ -64,10 +63,17 @@ class _HomeScreenState extends State<HomeScreen> {
       await _authService.logout();
       if (!mounted) return;
       Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const LoginScreen()),
+          context,
+          MaterialPageRoute(builder: (context) => const LoginScreen())
       );
     }
+  }
+
+  void _navigateToSearchScreen() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => SearchScreen(advokatList: advokatList)),
+    );
   }
 
   @override
@@ -76,116 +82,108 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Colors.black,
         title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const Text('Daftar Advokat'),
-            if (!_isLoadingUser && currentUser != null)
-              Text(
-                '${currentUser!.nama} (${currentUser!.role})',
-                style: const TextStyle(fontSize: 12),
+            const Text(
+              'Daftar Advokat',
+              style: TextStyle(
+                color: Color(0xFFFFD700),
+                fontWeight: FontWeight.bold,
               ),
+            ),
           ],
         ),
+        centerTitle: true,
+        iconTheme: const IconThemeData(color: Color(0xFFFFD700)),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.search),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => SearchScreen(advokatList: advokatList)),
-              );
-            },
-          ),
+          if (!_isLoadingUser && currentUser != null)
+            Padding(
+              padding: const EdgeInsets.only(right: 10),
+              child: Row(
+                children: [
+                  const Icon(Icons.account_circle, color: Color(0xFFFFD700)),
+                  const SizedBox(width: 4),
+                  Text(
+                    currentUser!.nama ?? 'User',
+                    style: const TextStyle(
+                      color: Color(0xFFFFD700),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert),
+            icon: const Icon(Icons.more_vert, color: Color(0xFFFFD700)),
             onSelected: _handleMenuSelection,
             itemBuilder: (context) => [
               const PopupMenuItem<String>(
                 value: 'logout',
-                child: Row(
-                  children: [
-                    Icon(Icons.logout, size: 20),
-                    SizedBox(width: 8),
-                    Text('Logout'),
-                  ],
-                ),
+                child: Text('Logout'),
               ),
             ],
           ),
         ],
       ),
+
+      backgroundColor: const Color(0xFFFFFFFF),
+
       floatingActionButton: isAdmin
           ? FloatingActionButton.extended(
         onPressed: () async {
-          // navigasi ke AddAdvokatScreen dan tunggu hasil
           final result = await Navigator.push<Advokat?>(
             context,
             MaterialPageRoute(
-              builder: (context) => AddAdvokatScreen(onAdvokatAdded: _addAdvokat),
-            ),
+                builder: (context) =>
+                    AddAdvokatScreen(onAdvokatAdded: _addAdvokat)),
           );
-
-          // jika AddAdvokatScreen mengembalikan advokat baru, tambahkan
-          if (result != null) {
-            _addAdvokat(result);
-          }
+          if (result != null) _addAdvokat(result);
         },
-        icon: const Icon(Icons.add),
-        label: const Text('Tambah Advokat'),
-        backgroundColor: const Color(0xFF1E3A8A),
+        backgroundColor: Colors.black,
+        icon: const Icon(Icons.add, color: Color(0xFFFFD700)),
+        label: const Text('Tambah Advokat',
+            style: TextStyle(
+                color: Color(0xFFFFD700), fontWeight: FontWeight.bold)),
       )
           : null,
+
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildFilterSection(),
           Expanded(
-            child: filteredList.isEmpty ? _buildEmptyState() : _buildAdvokatList(),
+            child:
+            filteredList.isEmpty ? _buildEmptyState() : _buildAdvokatList(),
           ),
         ],
       ),
     );
+
   }
 
   Widget _buildFilterSection() {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(color: Colors.grey.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-        ],
-      ),
+      color: const Color(0xFFFFFFFF),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Filter Pencarian', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          const Text('Filter Pencarian',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF2C2C2C))),
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(
-                child: _buildDropdown(
-                  value: selectedKota,
-                  items: DummyData.getKotaList(),
-                  onChanged: (value) {
-                    setState(() => selectedKota = value!);
-                    _filterAdvokat();
-                  },
-                  hint: 'Pilih Kota',
-                ),
-              ),
+              Expanded(child: _buildDropdown(value: selectedKota, items: DummyData.getKotaList(), onChanged: (v) {
+                setState(() => selectedKota = v!);
+                _filterAdvokat();
+              }, hint: 'Pilih Kota')),
               const SizedBox(width: 12),
-              Expanded(
-                child: _buildDropdown(
-                  value: selectedBidang,
-                  items: DummyData.getBidangHukumList(),
-                  onChanged: (value) {
-                    setState(() => selectedBidang = value!);
-                    _filterAdvokat();
-                  },
-                  hint: 'Pilih Bidang',
-                ),
-              ),
+              Expanded(child: _buildDropdown(value: selectedBidang, items: DummyData.getBidangHukumList(), onChanged: (v) {
+                setState(() => selectedBidang = v!);
+                _filterAdvokat();
+              }, hint: 'Pilih Bidang')),
             ],
           ),
         ],
@@ -201,16 +199,24 @@ class _HomeScreenState extends State<HomeScreen> {
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade300), borderRadius: BorderRadius.circular(8)),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: Colors.black),
+        borderRadius: BorderRadius.circular(8),
+      ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
+          dropdownColor: Colors.white,
           value: items.contains(value) ? value : items.first,
           isExpanded: true,
           items: items.map((String item) {
-            return DropdownMenuItem<String>(value: item, child: Text(item, style: const TextStyle(fontSize: 14), overflow: TextOverflow.ellipsis));
+            return DropdownMenuItem<String>(
+              value: item,
+              child: Text(item, style: const TextStyle(color: Colors.black)),
+            );
           }).toList(),
           onChanged: onChanged,
-          hint: Text(hint),
+          hint: Text(hint, style: const TextStyle(color: Colors.black)),
         ),
       ),
     );
@@ -230,6 +236,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildAdvokatCard(Advokat advokat) {
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
+      color: const Color(0xFFFFFFFF),
       child: InkWell(
         onTap: () {
           Navigator.push(context, MaterialPageRoute(builder: (context) => DetailAdvokatScreen(advokat: advokat)));
@@ -242,25 +249,22 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               CircleAvatar(
                 radius: 35,
-                backgroundColor: Colors.grey.shade200,
-                child: ClipOval(
-                  child: AdvokatImage(imagePath: advokat.foto, width: 70, height: 70),
-                ),
+                backgroundColor: Colors.grey,
+                child: ClipOval(child: AdvokatImage(imagePath: advokat.foto, width: 70, height: 70)),
               ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(advokat.nama, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    Text(advokat.nama,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0D1B2A))),
                     const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        const Icon(Icons.location_on, size: 16, color: Colors.grey),
-                        const SizedBox(width: 4),
-                        Expanded(child: Text(advokat.wilayahPraktik, style: const TextStyle(fontSize: 14, color: Colors.grey))),
-                      ],
-                    ),
+                    Row(children: [
+                      const Icon(Icons.location_on, size: 16, color: Colors.grey),
+                      const SizedBox(width: 4),
+                      Expanded(child: Text(advokat.wilayahPraktik, style: const TextStyle(color: Colors.grey))),
+                    ]),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 6,
@@ -274,13 +278,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       }).toList(),
                     ),
                     const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        _buildStatChip(Icons.work, '${advokat.pengalaman} Tahun'),
-                        const SizedBox(width: 12),
-                        _buildStatChip(Icons.trending_up, '${advokat.statistik.winRate.toStringAsFixed(1)}% Win', color: Colors.green),
-                      ],
-                    ),
+                    Row(children: [
+                      _buildStatChip(Icons.work, '${advokat.pengalaman} Tahun', color: Colors.black26),
+                      const SizedBox(width: 12),
+                      _buildStatChip(Icons.trending_up,
+                          '${advokat.statistik.winRate.toStringAsFixed(1)}% Win',
+                          color: Colors.green),
+                    ]),
                   ],
                 ),
               ),
@@ -292,25 +296,25 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildStatChip(IconData icon, String label, {Color? color}) {
-    return Row(
-      children: [
-        Icon(icon, size: 14, color: color ?? Colors.grey),
-        const SizedBox(width: 4),
-        Text(label, style: TextStyle(fontSize: 12, color: color ?? Colors.grey, fontWeight: FontWeight.w500)),
-      ],
-    );
+    return Row(children: [
+      Icon(icon, size: 14, color: color),
+      const SizedBox(width: 4),
+      Text(label, style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w500)),
+    ]);
   }
 
   Widget _buildEmptyState() {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.search_off, size: 80, color: Colors.grey.shade300),
-          const SizedBox(height: 16),
-          const Text('Tidak ada advokat ditemukan', style: TextStyle(fontSize: 16, color: Colors.grey)),
-          const SizedBox(height: 8),
-          const Text('Coba ubah filter pencarian', style: TextStyle(fontSize: 14, color: Colors.grey)),
+        children: const [
+          Icon(Icons.search_off, size: 80, color: Colors.white24),
+          SizedBox(height: 16),
+          Text('Tidak ada advokat ditemukan',
+              style: TextStyle(fontSize: 16, color: Colors.white70)),
+          SizedBox(height: 8),
+          Text('Coba ubah filter pencarian',
+              style: TextStyle(fontSize: 14, color: Colors.white60)),
         ],
       ),
     );

@@ -28,8 +28,8 @@ class _LoginScreenState extends State<LoginScreen> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              const Color(0xFF1E3A8A),
-              const Color(0xFF1E3A8A).withOpacity(0.8),
+              const Color(0xFF212121),
+              const Color(0xFF212121).withOpacity(0.8),
             ],
           ),
         ),
@@ -52,7 +52,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         Icon(
                           Icons.gavel,
                           size: 80,
-                          color: const Color(0xFF1E3A8A),
+                          color: const Color(0xFFFFD600),
                         ),
                         const SizedBox(height: 16),
                         const Text(
@@ -60,7 +60,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           style: TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF1E3A8A),
+                            color: Color(0xFFFFD600),
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -125,7 +125,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: ElevatedButton(
                             onPressed: _isLoading ? null : _login,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF1E3A8A),
+                              backgroundColor: const Color(0xFFFFD600),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
